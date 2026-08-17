@@ -1,0 +1,329 @@
+:root {
+  --bg-color: #050505;
+  --fg-color: #e0e0e0;
+  --accent-color: #ffffff;
+  --border-color: #333333;
+  --error-color: #ff3333;
+  --font-mono: 'Space Mono', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--fg-color);
+  font-family: var(--font-mono);
+  overflow: hidden; /* Prevent scrolling, everything is fullscreen */
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+/* CRT Scanline Overlay */
+body::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 100;
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+}
+
+/* Glitch Animation */
+@keyframes glitch {
+  0% { transform: translate(0) }
+  20% { transform: translate(-2px, 1px) }
+  40% { transform: translate(-1px, -1px) }
+  60% { transform: translate(2px, 1px) }
+  80% { transform: translate(1px, -1px) }
+  100% { transform: translate(0) }
+}
+
+.glitch-hover:hover {
+  animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
+  color: var(--accent-color);
+}
+
+/* Canvas is behind everything */
+#entropy-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none; /* Let clicks pass through if needed, though we manage UI overlay */
+}
+
+/* UI Overlays */
+.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 1s ease;
+}
+
+.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+main#ui-container {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(5, 5, 5, 0.85); /* Dark overlay so canvas is dim in background */
+  backdrop-filter: blur(4px);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 3rem;
+  letter-spacing: 2px;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent-color);
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 0.5rem;
+  letter-spacing: 4px;
+}
+
+.input-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.input-section label {
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+  color: #aaa;
+  align-self: flex-start;
+}
+
+.input-wrapper {
+  display: flex;
+  width: 100%;
+  border: 1px solid var(--border-color);
+  background: rgba(0, 0, 0, 0.5);
+}
+
+input[type="text"] {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--accent-color);
+  font-family: var(--font-mono);
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  outline: none;
+}
+
+input[type="text"]::placeholder {
+  color: #444;
+}
+
+button {
+  background: transparent;
+  border: none;
+  color: var(--fg-color);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  transition: color 0.3s ease, background 0.3s ease;
+}
+
+button#init-btn {
+  border-left: 1px solid var(--border-color);
+}
+
+button:hover {
+  color: var(--bg-color);
+  background: var(--fg-color);
+}
+
+#error-msg {
+  color: var(--error-color);
+  font-size: 0.75rem;
+  margin-top: 1rem;
+  letter-spacing: 1px;
+}
+
+.lore-trigger {
+  position: absolute;
+  bottom: 2rem;
+}
+
+.text-btn {
+  font-size: 0.8rem;
+  color: #666;
+  text-decoration: underline;
+  padding: 0.5rem;
+}
+
+.text-btn:hover {
+  color: var(--accent-color);
+  background: transparent;
+}
+
+/* Visualizer UI (when active) */
+#visualizer-ui {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2rem;
+}
+
+.top-bar, .bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-indicator {
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.5; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+
+#current-seed-display {
+  font-size: 0.75rem;
+  color: #666;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button#close-vis-btn, button#capture-btn {
+  border: 1px solid var(--border-color);
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+}
+
+button#close-vis-btn:hover, button#capture-btn:hover {
+  background: var(--fg-color);
+  color: var(--bg-color);
+}
+
+/* Modal */
+.modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(10px);
+}
+
+.modal-content {
+  position: relative;
+  width: 90%;
+  max-width: 500px;
+  border: 1px solid var(--border-color);
+  background: #0a0a0a;
+  padding: 2.5rem;
+}
+
+.close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  padding: 0.5rem;
+  font-size: 0.8rem;
+  border: none;
+}
+
+.modal-content h2 {
+  font-size: 1.2rem;
+  margin-bottom: 1.5rem;
+  letter-spacing: 2px;
+  color: var(--accent-color);
+}
+
+.lore-text p {
+  margin-bottom: 1rem;
+  color: #aaa;
+}
+
+.lore-text strong {
+  color: var(--accent-color);
+}
+
+.mission-links {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.external-link {
+  color: var(--fg-color);
+  text-decoration: none;
+  border: 1px solid var(--border-color);
+  padding: 0.8rem;
+  text-align: center;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+}
+
+.external-link:hover {
+  background: var(--fg-color);
+  color: var(--bg-color);
+}
+
+@media (max-width: 600px) {
+  #visualizer-ui {
+    padding: 1rem;
+  }
+  .input-wrapper {
+    flex-direction: column;
+  }
+  button#init-btn {
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NTRPY // STATE 0</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <!-- Background visualizer -->
+    <canvas id="entropy-canvas"></canvas>
+
+    <!-- Main UI overlay -->
+    <main id="ui-container" class="visible">
+      <header>
+        <div class="logo glitch-hover">NTRPY // STATE 0</div>
+        <div class="subtitle">ARCHIVE OF TRANSFORMATION</div>
+      </header>
+
+      <section class="input-section">
+        <label for="seed-input">> ENTER SEED [EVM ADDRESS]</label>
+        <div class="input-wrapper">
+          <input type="text" id="seed-input" placeholder="0x..." autocomplete="off" spellcheck="false" />
+          <button id="init-btn" class="glitch-hover">[ INITIATE ]</button>
+        </div>
+        <p id="error-msg" class="hidden">INVALID SEED DETECTED.</p>
+      </section>
+
+      <div class="lore-trigger">
+        <button id="about-btn" class="text-btn glitch-hover">? CODEX & MISSION</button>
+      </div>
+    </main>
+
+    <!-- Oracle Diagnosis Screen (Hidden initially) -->
+    <div id="diagnosis-screen" class="hidden" style="position:absolute; z-index:8; width:100vw; height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#050505;">
+      <div id="typing-container" style="max-width: 600px; text-align: left; padding: 2rem;">
+        <!-- Typing text will be injected here -->
+      </div>
+    </div>
+
+    <!-- Visualizer Mode UI overlay (Hidden initially) -->
+    <div id="visualizer-ui" class="hidden">
+      <div class="top-bar">
+        <span class="status-indicator">● ΔS > 0 // LARVAL STATE</span>
+        <button id="close-vis-btn">[ RETURN ]</button>
+      </div>
+      <div class="bottom-bar">
+        <span id="current-seed-display"></span>
+        <button id="capture-btn" title="Download State">[ CAPTURE ]</button>
+      </div>
+    </div>
+
+    <!-- About / Lore Codex Modal -->
+    <div id="about-modal" class="modal hidden">
+      <div class="modal-content" style="max-width: 900px; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2rem; border-top: 4px solid var(--accent-color);">
+        <button id="close-about-btn" class="close-btn glitch-hover" style="position: sticky; top: 0; align-self: flex-end; background: #000; z-index: 10;">[ X ]</button>
+        
+        <!-- Header Section -->
+        <div style="text-align: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+          <h2 class="glitch-hover" style="font-size: 2rem;">NTRPY // THE TURNING WITHIN</h2>
+          <p style="color: #888; letter-spacing: 2px;">Fully On-Chain Generative | Robinhood Chain | Supply: 3,333</p>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 2rem;">
+          <!-- Left Column: Mission & Trials -->
+          <div style="flex: 1; min-width: 300px;">
+            <h3 style="margin-bottom: 1rem; color: #fff;">> THE MISSION</h3>
+            <div class="lore-text">
+              <p>Entropy is not decay. The word means the turning within.</p>
+              <p>Order is not found. It is paid for.</p>
+              <p>Each piece is generated live by a ~5KB algorithm from a unique seed. There are no pre-made static images. All pieces start in a chaotic larval state and transform through interaction.</p>
+            </div>
+
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem; color: #fff;">> THE TRIALS</h3>
+            <div class="lore-text">
+              <p style="color: #ff3333;">[ TRIAL 1: SCRAPPED. ~200,000 REQUESTS OVERLOAD. ]</p>
+              <p style="color: #00ff00;">[ TRIAL 2: LOADING... ]</p>
+              <p>Mancers have been noticed. Holders will be marked for WL.</p>
+              <p>We are looking for highly intelligent individuals. Good luck.</p>
+            </div>
+          </div>
+
+          <!-- Right Column: The 6 Paths -->
+          <div style="flex: 1; min-width: 300px; border-left: 1px solid var(--border-color); padding-left: 2rem;">
+            <h3 style="margin-bottom: 1rem; color: #fff;">> THE 6 PATHS</h3>
+            <ul id="path-list" style="list-style: none; display: flex; flex-direction: column; gap: 0.5rem;">
+              <li><button class="path-btn glitch-hover" data-path="0">> Psyche (metamorphosis)</button></li>
+              <li><button class="path-btn glitch-hover" data-path="1">> Ouroboros (ecdysis)</button></li>
+              <li><button class="path-btn glitch-hover" data-path="2">> Proteus (mutability)</button></li>
+              <li><button class="path-btn glitch-hover" data-path="3">> Arachne (self-construction)</button></li>
+              <li><button class="path-btn glitch-hover" data-path="4">> Lykos (exile)</button></li>
+              <li><button class="path-btn glitch-hover" data-path="5">> Skorpios (refusal)</button></li>
+            </ul>
+            <div id="path-desc" style="margin-top: 1.5rem; font-size: 0.85rem; color: var(--accent-color); min-height: 80px; padding: 1rem; background: rgba(255,255,255,0.05);">
+              Select a path to read its nature.
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Section: The Team -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h3 style="margin-bottom: 1rem; color: #fff; text-align: center;">> THE ARCHITECTS</h3>
+          <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+            <a href="https://x.com/0xNTRPY" target="_blank" class="external-link glitch-hover" style="flex: 1; min-width: 200px;">
+              <strong>@0xNTRPY</strong><br>
+              <span style="font-size: 0.75rem; color: #888;">The Project</span>
+            </a>
+            <a href="https://x.com/deepxhl" target="_blank" class="external-link glitch-hover" style="flex: 1; min-width: 200px;">
+              <strong>@deepxhl</strong><br>
+              <span style="font-size: 0.75rem; color: #888;">Founder / Dev</span>
+            </a>
+            <a href="https://x.com/JustJay4k" target="_blank" class="external-link glitch-hover" style="flex: 1; min-width: 200px;">
+              <strong>@JustJay4k</strong><br>
+              <span style="font-size: 0.75rem; color: #888;">Creative / "Cult Leader"</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Audio element (Web Audio API driven in JS) -->
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
